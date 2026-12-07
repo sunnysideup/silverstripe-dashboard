@@ -9,12 +9,12 @@ This document outlines the necessary changes to upgrade your project to the Silv
 
 ## ⚠️ BREAKING CHANGE: Configuration
 
-- **Database Administration Class**: The deprecated `SilverStripe\ORM\DatabaseAdmin` class has been replaced with `SilverStripe\Dev\DbBuild`. If you have custom configurations or extensions related to `DatabaseAdmin`, you must update them.
+- **Database Administration Class**: The deprecated `SilverStripe\ORM\DatabaseAdmin` class has been replaced with `SilverStripe\Dev\Command\DbBuild`. If you have custom configurations or extensions related to `DatabaseAdmin`, you must update them.
 
-  In `_config/legacy.yml`, the mapping for `classname_value_remapping` is now under `SilverStripe\Dev\DbBuild`:
+  In `_config/legacy.yml`, the mapping for `classname_value_remapping` is now under `SilverStripe\Dev\Command\DbBuild`:
 
   ```yaml
-  SilverStripe\Dev\DbBuild:
+  SilverStripe\Dev\Command\DbBuild:
     classname_value_remapping:
       DashboardPanel: 'Sunnysideup\Dashboard\DashboardPanel'
       DashboardPanelDataObject: 'Sunnysideup\Dashboard\DashboardPanelDataObject'
