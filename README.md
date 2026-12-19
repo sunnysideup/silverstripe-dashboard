@@ -26,6 +26,25 @@ Images and videos about this module can be found [in this blog post.](https://ww
 * Run /dev/build?flush=1
 
 
+## Who gets a dashboard
+
+Only members who may use the dashboard (permission `CMS_ACCESS_Dashboard`, which `ADMIN` has too) get a set of panels.
+They are set up the first time they open the dashboard, or when they are saved after getting the permission.
+Other members (e.g. customers of a shop) get none: the panels could never be seen, and every saved member used to
+get a copy of the default panels.
+
+```yml
+Sunnysideup\Dashboard\Extensions\DashboardMember:
+  # false: every saved member gets panels, as before version 1.0.1
+  only_configure_for_dashboard_users: true
+  # any one of these permissions is enough
+  dashboard_permission_codes:
+    - CMS_ACCESS_Dashboard
+```
+
+Panels that earlier versions made for members without the permission are not removed by the module:
+delete the `DashboardPanel` rows (and their panel type tables) of those members yourself.
+
 ## Creating a Custom Dashboard Panel
 
 Dashboard panels have their own MVC architecture and are easy to create. In this example, we'll create a panel that displays recent orders for an imaginary website. The user will have the option to configure the panel to only show orders that are shipped.

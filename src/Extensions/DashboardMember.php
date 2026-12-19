@@ -2,9 +2,11 @@
 
 namespace Sunnysideup\Dashboard\Extensions;
 
+use SilverStripe\Core\Config\Config;
 use SilverStripe\ORM\DB;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
 use SilverStripe\ORM\DataExtension;
 use SilverStripe\SiteConfig\SiteConfig;
 use Sunnysideup\Dashboard\Panels\DashboardPanel;
@@ -33,6 +35,25 @@ class DashboardMember extends DataExtension
         $fields->removeByName("DashboardPanels");
     }
 
+    /**
+     * Only members who are allowed to use the dashboard get a set of panels.
+     * Without this, every member that is saved (customers on a shop, for example) gets a copy of the
+     * default panels that nobody can ever see.
+     *
+     * Set to false to give every member panels, as older versions of this module did.
+     * Members who get the permission later are set up when they first open the dashboard (Dashboard::getPanels()).
+     *
+     * @var bool
+     */
+    private static $only_configure_for_dashboard_users = true;
+
+    /**
+     * Permission codes that allow a member to have a dashboard (any of them is enough; ADMIN has them all).
+     *
+     * @var array
+     */
+    private static $dashboard_permission_codes = ['CMS_ACCESS_Dashboard'];
+
     public function needsToConfigureDashboard(): bool
     {
         /** @var Member */
@@ -40,6 +61,14 @@ class DashboardMember extends DataExtension
 
         if ($owner->HasConfiguredDashboard) {
             return false;
+        }
+
+        // not saved yet, or not allowed to use the dashboard: do not make panels that can never be used.
+        $config = Config::inst();
+        if ($config->get(self::class, 'only_configure_for_dashboard_users')) {
+            if (! $owner->exists() || ! Permission::checkMember($owner, $config->get(self::class, 'dashboard_permission_codes'))) {
+                return false;
+            }
         }
 
         if ($owner->DashboardPanels()->exists()) {
